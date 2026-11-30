@@ -379,6 +379,137 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+                <!-- 普通 Pixiv 二级大图初始显示；其它复用 ImageDetailActivity 的模式不受影响。 -->
+                <RelativeLayout
+                    android:id="@+id/viewer_image_display_mode_rela"
+                    style="@style/M3SetRow"
+                    android:background="@drawable/wit_row_mid">
+
+                    <LinearLayout
+                        style="@style/M3SetTexts"
+                        android:layout_marginEnd="130dp">
+
+                        <TextView
+                            style="@style/M3SetTitle"
+                            android:text="@string/viewer_image_display_mode_title" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/viewer_image_display_mode_value"
+                        style="@style/M3SetValue" />
+
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:id="@+id/viewer_image_preload_ahead_rela"
+                    style="@style/M3SetRow"
+                    android:background="@drawable/wit_row_mid">
+
+                    <LinearLayout
+                        style="@style/M3SetTexts"
+                        android:layout_marginEnd="150dp">
+
+                        <TextView
+                            style="@style/M3SetTitle"
+                            android:text="@string/viewer_image_preload_ahead_title" />
+
+                        <TextView
+                            style="@style/M3SetDesc"
+                            android:text="@string/viewer_image_preload_ahead_desc" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageButton
+                            android:id="@+id/viewer_image_preload_ahead_decrease"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/viewer_image_preload_ahead_decrease"
+                            android:src="@android:drawable/ic_media_previous" />
+
+                        <TextView
+                            android:id="@+id/viewer_image_preload_ahead_display"
+                            android:layout_width="44dp"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="10"
+                            android:textColor="?attr/colorPrimary"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                        <ImageButton
+                            android:id="@+id/viewer_image_preload_ahead_increase"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/viewer_image_preload_ahead_increase"
+                            android:src="@android:drawable/ic_media_next" />
+                    </LinearLayout>
+
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:id="@+id/viewer_image_preload_concurrency_rela"
+                    style="@style/M3SetRow"
+                    android:background="@drawable/wit_row_mid">
+
+                    <LinearLayout
+                        style="@style/M3SetTexts"
+                        android:layout_marginEnd="150dp">
+
+                        <TextView
+                            style="@style/M3SetTitle"
+                            android:text="@string/viewer_image_preload_concurrency_title" />
+
+                        <TextView
+                            style="@style/M3SetDesc"
+                            android:text="@string/viewer_image_preload_concurrency_desc" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageButton
+                            android:id="@+id/viewer_image_preload_concurrency_decrease"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/viewer_image_preload_concurrency_decrease"
+                            android:src="@android:drawable/ic_media_previous" />
+
+                        <TextView
+                            android:id="@+id/viewer_image_preload_concurrency_display"
+                            android:layout_width="44dp"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="5"
+                            android:textColor="?attr/colorPrimary"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                        <ImageButton
+                            android:id="@+id/viewer_image_preload_concurrency_increase"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/viewer_image_preload_concurrency_increase"
+                            android:src="@android:drawable/ic_media_next" />
+                    </LinearLayout>
+
+                </RelativeLayout>
+
                 <!-- 大图拖动退出控制：点击进入灵敏度测试页（三个阈值实时体验与调节） -->
                 <RelativeLayout
                     android:id="@+id/viewer_dismiss_tuning_rela"

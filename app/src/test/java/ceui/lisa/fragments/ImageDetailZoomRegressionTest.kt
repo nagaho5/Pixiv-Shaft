@@ -215,12 +215,12 @@ class ImageDetailZoomRegressionTest {
         Shaft.sSettings.doubleTapZoomMode = mode
         val container = FrameLayout(host.get()).apply { id = View.generateViewId() }
         host.get().setContentView(container)
-        fragment =
-            if (useViewerDisplaySettings) {
-                FragmentImageDetail.newInstance(0, useViewerDisplaySettings = true)
-            } else {
-                FragmentImageDetail.newInstance("content://zoom-test/still")
-            }
+        fragment = FragmentImageDetail.newInstance("content://zoom-test/still")
+        if (useViewerDisplaySettings) {
+            // 测试仍走 content://，避免宿主不是 ImageDetailActivity 时 mIllust 为空；
+            // 这里只模拟普通二级大图由宿主写入的显式能力标记。
+            fragment.requireArguments().putBoolean("viewer_display_settings", true)
+        }
         host.get().supportFragmentManager.beginTransaction().add(container.id, fragment).commitNow()
         image = fragment.requireView().findViewById(R.id.image)
         image.disposeLoad()

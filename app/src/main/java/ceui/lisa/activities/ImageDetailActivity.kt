@@ -1447,9 +1447,10 @@ class ImageDetailActivity : BaseActivity<ActivityImageDetailBinding?>() {
                     // autoStart=false 先看共享任务当前状态：相邻 Fragment / 一级详情已经在下时直接让它继续，
                     // 不把外部任务占进本预取器 worker；Idle 才由本 worker 启动并等到终态后释放槽位。
                     val task = ImageLoaderV3.obtainOriginal(url, autoStart = false)
-                    if (task.state.value != ImageLoadState.Idle) return@ViewerImagePrefetcher
-                    task.start()
-                    task.state.first { it.isTerminal }
+                    if (task.state.value == ImageLoadState.Idle) {
+                        task.start()
+                        task.state.first { it.isTerminal }
+                    }
                 },
             )
         viewerImagePrefetcher = prefetcher

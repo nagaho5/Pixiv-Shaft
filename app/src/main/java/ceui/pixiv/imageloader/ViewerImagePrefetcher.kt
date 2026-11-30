@@ -2,7 +2,9 @@ package ceui.pixiv.imageloader
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -33,7 +35,9 @@ internal class ViewerImagePrefetcher(
     private val preloadAhead = preloadAhead.coerceIn(0, 50)
     private val workerCount = maxConcurrent.coerceIn(1, 10)
     private val lock = Any()
-    private val wakeups = Channel<Unit>(Channel.CONFLATED)
+    // StateFlow 的每次版本变化会唤醒所有等待 worker；Channel(CONFLATED) 只会唤醒一个，
+    // 并发设成 5 时会退化成单 worker，不能用。
+    private val wakeVersion = MutableStateFlow(0L)
     private val pending = ArrayDeque<Target>()
 
     private var generation = 0L
@@ -102,6 +106,8 @@ internal class ViewerImagePrefetcher(
 
     private suspend fun workerLoop() {
         while (true) {
+            // 先记版本再看队列，避免“检查为空 -> 恰好收到 wake -> 才开始等待”造成丢唤醒。
+            val observedVersion = wakeVersion.value
             val target =
                 synchronized(lock) {
                     if (!active || !foregroundReady || pending.isEmpty()) {
@@ -111,7 +117,7 @@ internal class ViewerImagePrefetcher(
                     }
                 }
             if (target == null) {
-                wakeups.receive()
+                wakeVersion.first { it != observedVersion }
                 continue
             }
 
@@ -133,6 +139,6 @@ internal class ViewerImagePrefetcher(
     }
 
     private fun wake() {
-        wakeups.trySend(Unit)
+        wakeVersion.update { it + 1L }
     }
 }
