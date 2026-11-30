@@ -1444,11 +1444,14 @@ class ImageDetailActivity : BaseActivity<ActivityImageDetailBinding?>() {
                     IllustDownload.getUrl(illust, page, Params.IMAGE_RESOLUTION_ORIGINAL)
                 },
                 prefetch = { url ->
-                    // autoStart=false 先看共享任务当前状态：相邻 Fragment / 一级详情已经在下时直接让它继续，
-                    // 不把外部任务占进本预取器 worker；Idle 才由本 worker 启动并等到终态后释放槽位。
+                    // 并发数按“未来页正在占用的活跃目标”计：相邻 Fragment 已经提前把 P+1 下起来时，
+                    // worker 也会附着并等待它终态，因此不会出现“ViewPager 自带 1 路 + 预取器再额外 N 路”。
+                    // Success/Error 已是终态，直接释放槽位；Error 不在后台静默 retry，真正翻到该页仍走现有重试逻辑。
                     val task = ImageLoaderV3.obtainOriginal(url, autoStart = false)
                     if (task.state.value == ImageLoadState.Idle) {
                         task.start()
+                    }
+                    if (!task.state.value.isTerminal) {
                         task.state.first { it.isTerminal }
                     }
                 },
