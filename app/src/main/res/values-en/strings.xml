@@ -3832,4 +3832,18 @@
     <string name="chat_image_retry">Retry</string>
     <string name="chat_image_upload_progress">Uploading photos, %1$d of %2$d</string>
     <string name="media_selection_too_large">Each photo must be 30 MB or smaller</string>
+
+
+    <!-- Ordinary Pixiv secondary image viewer -->
+    <string name="viewer_image_display_mode_title">Default image display</string>
+    <string name="viewer_image_display_fit">Fit entire image</string>
+    <string name="viewer_image_display_long_read">Long image reading</string>
+    <string name="viewer_image_preload_ahead_title">Image preload pages</string>
+    <string name="viewer_image_preload_ahead_desc">Preload original images after the current page; 0 disables it, range 0–50. Long-press +/- to change by 5 pages</string>
+    <string name="viewer_image_preload_ahead_decrease">Decrease preload pages</string>
+    <string name="viewer_image_preload_ahead_increase">Increase preload pages</string>
+    <string name="viewer_image_preload_concurrency_title">Image preload concurrency</string>
+    <string name="viewer_image_preload_concurrency_desc">Number of original images prefetched in the background at the same time; the current page does not count, range 1–10</string>
+    <string name="viewer_image_preload_concurrency_decrease">Decrease preload concurrency</string>
+    <string name="viewer_image_preload_concurrency_increase">Increase preload concurrency</string>
 </resources>

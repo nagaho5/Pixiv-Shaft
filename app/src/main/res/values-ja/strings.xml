@@ -3819,4 +3819,18 @@
     <string name="chat_image_retry">再試行</string>
     <string name="chat_image_upload_progress">写真をアップロード中、%1$d / %2$d</string>
     <string name="media_selection_too_large">写真は1枚につき30 MB以下にしてください</string>
+
+
+    <!-- Ordinary Pixiv secondary image viewer -->
+    <string name="viewer_image_display_mode_title">大画像の初期表示</string>
+    <string name="viewer_image_display_fit">全体を画面に合わせる</string>
+    <string name="viewer_image_display_long_read">長い画像を読む</string>
+    <string name="viewer_image_preload_ahead_title">大画像の先読みページ数</string>
+    <string name="viewer_image_preload_ahead_desc">現在のページ以降の原寸画像を先読みします。0 で無効、範囲は 0～50。±ボタンを長押しすると 5 ページずつ調整します</string>
+    <string name="viewer_image_preload_ahead_decrease">先読みページ数を減らす</string>
+    <string name="viewer_image_preload_ahead_increase">先読みページ数を増やす</string>
+    <string name="viewer_image_preload_concurrency_title">大画像の先読み同時数</string>
+    <string name="viewer_image_preload_concurrency_desc">バックグラウンドで同時に先読みする原寸画像の数です。現在表示中のページは含みません。範囲は 1～10</string>
+    <string name="viewer_image_preload_concurrency_decrease">先読み同時数を減らす</string>
+    <string name="viewer_image_preload_concurrency_increase">先読み同時数を増やす</string>
 </resources>

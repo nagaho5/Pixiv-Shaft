@@ -3861,4 +3861,18 @@
     <string name="chat_image_retry">Повторить</string>
     <string name="chat_image_upload_progress">Загрузка фотографий, %1$d из %2$d</string>
     <string name="media_selection_too_large">Размер каждой фотографии должен быть не более 30 МБ</string>
+
+
+    <!-- Ordinary Pixiv secondary image viewer -->
+    <string name="viewer_image_display_mode_title">Начальное отображение большого изображения</string>
+    <string name="viewer_image_display_fit">Показать изображение целиком</string>
+    <string name="viewer_image_display_long_read">Чтение длинного изображения</string>
+    <string name="viewer_image_preload_ahead_title">Предзагрузка страниц изображения</string>
+    <string name="viewer_image_preload_ahead_desc">Предзагружать оригиналы после текущей страницы; 0 — отключено, диапазон 0–50. Долгое нажатие на +/- меняет значение на 5 страниц</string>
+    <string name="viewer_image_preload_ahead_decrease">Уменьшить число предзагружаемых страниц</string>
+    <string name="viewer_image_preload_ahead_increase">Увеличить число предзагружаемых страниц</string>
+    <string name="viewer_image_preload_concurrency_title">Параллельная предзагрузка изображений</string>
+    <string name="viewer_image_preload_concurrency_desc">Число оригиналов, одновременно предзагружаемых в фоне; текущая страница не учитывается, диапазон 1–10</string>
+    <string name="viewer_image_preload_concurrency_decrease">Уменьшить параллельность предзагрузки</string>
+    <string name="viewer_image_preload_concurrency_increase">Увеличить параллельность предзагрузки</string>
 </resources>

@@ -3819,4 +3819,18 @@
     <string name="chat_image_retry">重試</string>
     <string name="chat_image_upload_progress">正在上傳圖片，%1$d / %2$d</string>
     <string name="media_selection_too_large">每張圖片大小不得超過 30 MB</string>
+
+
+    <!-- Ordinary Pixiv secondary image viewer -->
+    <string name="viewer_image_display_mode_title">普通大圖初始顯示</string>
+    <string name="viewer_image_display_fit">完整自適應</string>
+    <string name="viewer_image_display_long_read">長圖閱讀</string>
+    <string name="viewer_image_preload_ahead_title">大圖預載頁數</string>
+    <string name="viewer_image_preload_ahead_desc">預取目前頁面之後的原圖；0 為關閉，範圍 0–50。長按加減按鈕每次調整 5 頁</string>
+    <string name="viewer_image_preload_ahead_decrease">減少預載頁數</string>
+    <string name="viewer_image_preload_ahead_increase">增加預載頁數</string>
+    <string name="viewer_image_preload_concurrency_title">大圖預載並行數</string>
+    <string name="viewer_image_preload_concurrency_desc">同時在背景預取的原圖數量；目前正在看的頁面不計入，範圍 1–10</string>
+    <string name="viewer_image_preload_concurrency_decrease">減少預載並行數</string>
+    <string name="viewer_image_preload_concurrency_increase">增加預載並行數</string>
 </resources>
