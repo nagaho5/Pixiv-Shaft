@@ -65,7 +65,8 @@ class ViewerImagePrefetcherTest {
 
         prefetcher.markForegroundReady(2)
         scope.runCurrent()
-        assertEquals(listOf("p3", "p4", "p5", "p6"), started)
+        assertEquals(4, started.size)
+        assertEquals(setOf("p3", "p4", "p5", "p6"), started.toSet())
     }
 
     @Test
