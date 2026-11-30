@@ -4,7 +4,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
+import java.util.ArrayDeque
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -139,6 +139,8 @@ internal class ViewerImagePrefetcher(
     }
 
     private fun wake() {
-        wakeVersion.update { it + 1L }
+        synchronized(lock) {
+            wakeVersion.value = wakeVersion.value + 1L
+        }
     }
 }
