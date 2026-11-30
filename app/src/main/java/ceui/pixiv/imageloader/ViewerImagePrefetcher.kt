@@ -95,6 +95,15 @@ internal class ViewerImagePrefetcher(
         wake()
     }
 
+    /** 当前页开始/重新开始取原图时关闸；重试期间也不能继续派发新的后台预取。 */
+    fun markForegroundPending(page: Int) {
+        synchronized(lock) {
+            if (page != currentPage) return
+            foregroundReady = false
+        }
+        wake()
+    }
+
     /** 相邻页可能在真正选中前就完成；只给当前页打开前台门控，旧页的晚到回调不影响新窗口。 */
     fun markForegroundReady(page: Int) {
         synchronized(lock) {

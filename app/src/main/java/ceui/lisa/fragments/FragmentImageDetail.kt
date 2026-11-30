@@ -671,6 +671,7 @@ class FragmentImageDetail : BaseFragment<FragmentImageDetailBinding?>() {
      */
     private fun loadImage() {
         baseBind.emptyFrame.visibility = View.GONE
+        notifyViewerOriginalLoading()
         // 重新加载（重试 / onViewCreated 再进）时复位「large 占位 → 原图」竞态状态。
         originalShown = false
         largeDisposable?.dispose()
@@ -699,7 +700,10 @@ class FragmentImageDetail : BaseFragment<FragmentImageDetailBinding?>() {
         val shortUrl = imageUrl?.substringAfterLast('/') ?: "null"
         Timber.d("[ImageDetail] loadImage index=$index, isUrlMode=$isUrlMode, url=$shortUrl")
 
-        if (imageUrl.isNullOrEmpty()) return
+        if (imageUrl.isNullOrEmpty()) {
+            notifyViewerOriginalSettled()
+            return
+        }
 
         // 快照 URL 先解析为本地 File：Sketch 不认识 shaftsnap://，原图任务也只接受 HTTP(S)。
         if (imageUrl.startsWith(SNAPSHOT_LOCAL_URL_PREFIX)) {
@@ -978,6 +982,11 @@ class FragmentImageDetail : BaseFragment<FragmentImageDetailBinding?>() {
                     }
                 }
             }
+    }
+
+    private fun notifyViewerOriginalLoading() {
+        if (!useViewerDisplaySettings) return
+        (activity as? ImageDetailActivity)?.onViewerPageOriginalLoading(index)
     }
 
     private fun notifyViewerOriginalSettled() {

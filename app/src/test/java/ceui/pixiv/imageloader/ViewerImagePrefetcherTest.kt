@@ -106,6 +106,40 @@ class ViewerImagePrefetcherTest {
     }
 
     @Test
+    fun `foreground retry closes gate until current page settles again`() {
+        val dispatcher = StandardTestDispatcher()
+        val scope = TestScope(dispatcher)
+        val started = mutableListOf<String>()
+        val releases = mutableMapOf<String, CompletableDeferred<Unit>>()
+        val prefetcher =
+            ViewerImagePrefetcher(
+                scope = scope,
+                pageCount = 10,
+                preloadAhead = 3,
+                maxConcurrent = 1,
+                urlAt = { "p$it" },
+                prefetch = { url ->
+                    started += url
+                    releases.getOrPut(url) { CompletableDeferred() }.await()
+                },
+            )
+
+        prefetcher.setActive(true)
+        prefetcher.updateCurrentPage(0, foregroundReady = true)
+        scope.runCurrent()
+        assertEquals(listOf("p1"), started)
+
+        prefetcher.markForegroundPending(0)
+        releases.getValue("p1").complete(Unit)
+        scope.runCurrent()
+        assertEquals(listOf("p1"), started)
+
+        prefetcher.markForegroundReady(0)
+        scope.runCurrent()
+        assertEquals(listOf("p1", "p2"), started)
+    }
+
+    @Test
     fun `inactive viewer and zero window do not dispatch`() {
         val dispatcher = StandardTestDispatcher()
         val scope = TestScope(dispatcher)

@@ -1413,6 +1413,14 @@ class ImageDetailActivity : BaseActivity<ActivityImageDetailBinding?>() {
         AutoSnapshotEngine.onViewerSessionEnd(illust.id, pages, illust.page_count)
     }
 
+    /** 普通二级大图页开始/重新开始取原图：撤销旧的 settled 记忆并暂停当前页的新预取派发。 */
+    fun onViewerPageOriginalLoading(page: Int) {
+        viewerOriginalSettledPages.remove(page)
+        if (viewerPagerIdle && baseBind?.viewPager?.currentItem == page) {
+            viewerImagePrefetcher?.markForegroundPending(page)
+        }
+    }
+
     /**
      * 普通二级大图页报告“原图网络阶段已经结束/本地原图已经就绪”。
      *

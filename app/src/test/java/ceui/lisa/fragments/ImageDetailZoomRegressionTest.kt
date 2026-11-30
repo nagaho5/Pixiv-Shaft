@@ -137,6 +137,23 @@ class ImageDetailZoomRegressionTest {
     }
 
     @Test
+    fun `standard viewer complete fit keeps very wide images fully fitted too`() {
+        Shaft.sSettings.setViewerImageDisplayMode(Settings.VIEWER_IMAGE_DISPLAY_FIT)
+        attach(
+            Settings.DOUBLE_TAP_ZOOM_MODE_DEFAULT,
+            imageWidth = 4000,
+            imageHeight = 400,
+            useViewerDisplaySettings = true,
+        )
+        assertNull(image.zoomable.readModeState.value)
+        assertEquals(
+            image.zoomable.minScaleState.value,
+            image.zoomable.transformState.value.scaleX,
+            0.01f,
+        )
+    }
+
+    @Test
     fun `standard viewer can keep legacy long image reading mode`() {
         Shaft.sSettings.setViewerImageDisplayMode(Settings.VIEWER_IMAGE_DISPLAY_LONG_READ)
         attach(
