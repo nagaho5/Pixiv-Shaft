@@ -3786,4 +3786,18 @@
     <string name="chat_image_retry">Coba lagi</string>
     <string name="chat_image_upload_progress">Mengunggah foto, %1$d dari %2$d</string>
     <string name="media_selection_too_large">Ukuran setiap foto maksimal 30 MB</string>
+
+
+    <!-- Ordinary Pixiv secondary image viewer -->
+    <string name="viewer_image_display_mode_title">Tampilan awal gambar besar</string>
+    <string name="viewer_image_display_fit">Sesuaikan seluruh gambar</string>
+    <string name="viewer_image_display_long_read">Baca gambar panjang</string>
+    <string name="viewer_image_preload_ahead_title">Halaman pramuat gambar besar</string>
+    <string name="viewer_image_preload_ahead_desc">Pramuat gambar asli setelah halaman saat ini; 0 untuk menonaktifkan, rentang 0–50. Tekan lama tombol +/- untuk mengubah 5 halaman sekaligus</string>
+    <string name="viewer_image_preload_ahead_decrease">Kurangi halaman pramuat</string>
+    <string name="viewer_image_preload_ahead_increase">Tambah halaman pramuat</string>
+    <string name="viewer_image_preload_concurrency_title">Konkurensi pramuat gambar besar</string>
+    <string name="viewer_image_preload_concurrency_desc">Jumlah gambar asli yang dipramuat bersamaan di latar belakang; halaman saat ini tidak dihitung, rentang 1–10</string>
+    <string name="viewer_image_preload_concurrency_decrease">Kurangi konkurensi pramuat</string>
+    <string name="viewer_image_preload_concurrency_increase">Tambah konkurensi pramuat</string>
 </resources>

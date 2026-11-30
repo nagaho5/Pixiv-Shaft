@@ -3804,6 +3804,19 @@
         <item quantity="other">%1$d 个标签的组合</item>
     </plurals>
 
+    <!-- 普通 Pixiv 二级大图查看器 -->
+    <string name="viewer_image_display_mode_title">普通大图初始显示</string>
+    <string name="viewer_image_display_fit">完整自适应</string>
+    <string name="viewer_image_display_long_read">长图阅读</string>
+    <string name="viewer_image_preload_ahead_title">大图预加载页数</string>
+    <string name="viewer_image_preload_ahead_desc">预取当前页之后的原图；0 为关闭，范围 0–50。长按加减按钮每次调整 5 页</string>
+    <string name="viewer_image_preload_ahead_decrease">减少预加载页数</string>
+    <string name="viewer_image_preload_ahead_increase">增加预加载页数</string>
+    <string name="viewer_image_preload_concurrency_title">大图预加载并发数</string>
+    <string name="viewer_image_preload_concurrency_desc">同时后台预取的原图数量；当前正在看的页面不占此数量，范围 1–10</string>
+    <string name="viewer_image_preload_concurrency_decrease">减少预加载并发数</string>
+    <string name="viewer_image_preload_concurrency_increase">增加预加载并发数</string>
+
     <!-- 大图拖动退出控制（设置 → 浏览设置）：测试页 + 精简大图页。 -->
     <string name="viewer_dismiss_tuning_title">大图拖动退出控制</string>
     <string name="viewer_viewport_link_title">详情页跟随大图翻页滚动</string>

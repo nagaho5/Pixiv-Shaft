@@ -107,6 +107,10 @@ class FragmentImageDetail : BaseFragment<FragmentImageDetailBinding?>() {
     private val isSnapshotMode: Boolean
         get() = (activity as? ImageDetailActivity)?.isSnapshotMode == true
 
+    /** 只有普通 Pixiv「二级详情」由宿主显式传 true，避免显示设置影响所有复用大图页。 */
+    private val useViewerDisplaySettings: Boolean
+        get() = arguments?.getBoolean(ARG_VIEWER_DISPLAY_SETTINGS, false) == true
+
     /**
      * 延迟派发过来的手势回调，现在还能不能安全地碰 fragment 的东西。
      *
@@ -354,8 +358,13 @@ class FragmentImageDetail : BaseFragment<FragmentImageDetailBinding?>() {
                 setupLibraryLongPressReset()
             }
         }
-        // 长图阅读模式：自动填满宽度、从顶部开始，无需手动双击放大再滑动
-        gestureImage.zoomable.setReadMode(if (ugoiraPlayer == null) ReadMode.Default else null)
+        // 普通 Pixiv 二级大图可选「完整自适应」：关闭 ReadMode 后回到 XML 的 fitCenter，
+        // 即完整显示图片并在不裁切前提下尽可能占满视口；其它复用大图页继续保持旧的长图阅读行为。
+        val longReadMode =
+            ugoiraPlayer == null &&
+                (!useViewerDisplaySettings ||
+                    Shaft.sSettings.getViewerImageDisplayMode() == Settings.VIEWER_IMAGE_DISPLAY_LONG_READ)
+        gestureImage.zoomable.setReadMode(if (longReadMode) ReadMode.Default else null)
 
         // large 占位切 original 时，保留用户已经做的缩放/平移，避免原图到位后被弹回 fit
         gestureImage.zoomable.setKeepTransformWhenSameAspectRatioContentSizeChanged(true)
@@ -662,6 +671,7 @@ class FragmentImageDetail : BaseFragment<FragmentImageDetailBinding?>() {
      */
     private fun loadImage() {
         baseBind.emptyFrame.visibility = View.GONE
+        notifyViewerOriginalLoading()
         // 重新加载（重试 / onViewCreated 再进）时复位「large 占位 → 原图」竞态状态。
         originalShown = false
         largeDisposable?.dispose()
@@ -690,7 +700,10 @@ class FragmentImageDetail : BaseFragment<FragmentImageDetailBinding?>() {
         val shortUrl = imageUrl?.substringAfterLast('/') ?: "null"
         Timber.d("[ImageDetail] loadImage index=$index, isUrlMode=$isUrlMode, url=$shortUrl")
 
-        if (imageUrl.isNullOrEmpty()) return
+        if (imageUrl.isNullOrEmpty()) {
+            notifyViewerOriginalSettled()
+            return
+        }
 
         // 快照 URL 先解析为本地 File：Sketch 不认识 shaftsnap://，原图任务也只接受 HTTP(S)。
         if (imageUrl.startsWith(SNAPSHOT_LOCAL_URL_PREFIX)) {
@@ -812,6 +825,7 @@ class FragmentImageDetail : BaseFragment<FragmentImageDetailBinding?>() {
             addListener(
                 onSuccess = { _, result ->
                     Timber.d("[ImageDetail] local image READY index=$index ms=${SystemClock.elapsedRealtime() - loadStartMs} source=${result.dataFrom}")
+                    notifyViewerOriginalSettled()
                 },
                 onError = { _, result ->
                     // 捕获发起请求的 owner，晚到的解码失败不能再向已销毁的 View 索取 owner。
@@ -927,6 +941,7 @@ class FragmentImageDetail : BaseFragment<FragmentImageDetailBinding?>() {
                     }
                     is ImageLoadState.Success -> {
                         baseBind.progressCircular.visibility = View.GONE
+                        notifyViewerOriginalSettled()
                         // 原图就绪：标记 + 摘掉 large 占位观察，晚到的 large 不再回盖。
                         originalShown = true
                         largeDisposable?.dispose()
@@ -962,12 +977,26 @@ class FragmentImageDetail : BaseFragment<FragmentImageDetailBinding?>() {
                     }
                     is ImageLoadState.Error -> {
                         baseBind.progressCircular.visibility = View.GONE
+                        // 当前页失败也不能让前台门控永久卡死；真正打开该页时现有逻辑仍允许显式 retry。
+                        notifyViewerOriginalSettled()
                     }
                 }
             }
     }
 
+    private fun notifyViewerOriginalLoading() {
+        if (!useViewerDisplaySettings) return
+        (activity as? ImageDetailActivity)?.onViewerPageOriginalLoading(index)
+    }
+
+    private fun notifyViewerOriginalSettled() {
+        if (!useViewerDisplaySettings) return
+        (activity as? ImageDetailActivity)?.onViewerPageOriginalSettled(index)
+    }
+
     companion object {
+        private const val ARG_VIEWER_DISPLAY_SETTINGS = "viewer_display_settings"
+
         // PR#900 自定义双击放大：每次乘 1.8f；浮点误差判最大倍数容差 0.01f
         // private const val CUSTOM_ZOOM_ADD_SCALE = 1.8f
         private const val MAX_SCALE_EPSILON = 0.01f
@@ -990,9 +1019,14 @@ class FragmentImageDetail : BaseFragment<FragmentImageDetailBinding?>() {
 
         // Illust 由 ImageDetailActivity 持有，Fragment 运行时读取，避免放进 Bundle
         @JvmStatic
-        fun newInstance(index: Int): FragmentImageDetail {
+        @JvmOverloads
+        fun newInstance(
+            index: Int,
+            useViewerDisplaySettings: Boolean = false,
+        ): FragmentImageDetail {
             val args = Bundle()
             args.putInt(Params.INDEX, index)
+            args.putBoolean(ARG_VIEWER_DISPLAY_SETTINGS, useViewerDisplaySettings)
             val fragment = FragmentImageDetail()
             fragment.arguments = args
             return fragment

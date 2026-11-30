@@ -326,6 +326,30 @@ public class FragmentSettingsViewing extends SettingsPageFragment<FragmentSettin
         baseBind.comicReaderAutoRotateImageRela.setOnClickListener(v ->
                 baseBind.comicReaderAutoRotateImage.performClick());
 
+        // 普通 Pixiv 二级大图：完整自适应 / 旧版长图铺宽阅读。
+        updateViewerImageDisplayModeLabel();
+        baseBind.viewerImageDisplayModeRela.setOnClickListener(v -> {
+            final int current = Shaft.sSettings.getViewerImageDisplayMode();
+            String[] items = new String[]{
+                    getString(R.string.viewer_image_display_fit),
+                    getString(R.string.viewer_image_display_long_read),
+            };
+            new WitDialog.CheckableDialogBuilder(mActivity)
+                    .setTitle(R.string.viewer_image_display_mode_title)
+                    .setCheckedIndex(current)
+                    .addItems(items, (dialog, which) -> {
+                        if (which != current) {
+                            Shaft.sSettings.setViewerImageDisplayMode(which);
+                            Local.setSettings(Shaft.sSettings);
+                            updateViewerImageDisplayModeLabel();
+                            Common.showToast(getString(R.string.string_428));
+                        }
+                        dialog.dismiss();
+                    })
+                    .show();
+        });
+        setupViewerImagePreloadAdjust();
+
         // 大图拖动退出控制：点进测试页实时调节三个灵敏度阈值（距离 / 甩速 / 缩放反馈）。
         baseBind.viewerDismissTuningRela.setOnClickListener(v -> {
             Intent intent = new Intent(mContext, TemplateActivity.class);
@@ -539,6 +563,71 @@ public class FragmentSettingsViewing extends SettingsPageFragment<FragmentSettin
                 break;
         }
         baseBind.longPressBehaviorValue.setText(labelRes);
+    }
+
+    private void updateViewerImageDisplayModeLabel() {
+        int labelRes = Shaft.sSettings.getViewerImageDisplayMode() == Settings.VIEWER_IMAGE_DISPLAY_LONG_READ
+                ? R.string.viewer_image_display_long_read
+                : R.string.viewer_image_display_fit;
+        baseBind.viewerImageDisplayModeValue.setText(labelRes);
+    }
+
+    private void setupViewerImagePreloadAdjust() {
+        baseBind.viewerImagePreloadAheadDecrease.setOnClickListener(v ->
+                adjustViewerImagePreloadAhead(-1));
+        baseBind.viewerImagePreloadAheadIncrease.setOnClickListener(v ->
+                adjustViewerImagePreloadAhead(1));
+        // 页数范围较大：长按一次跨 5 页，普通点击仍保留逐页精调。
+        baseBind.viewerImagePreloadAheadDecrease.setOnLongClickListener(v -> {
+            adjustViewerImagePreloadAhead(-5);
+            return true;
+        });
+        baseBind.viewerImagePreloadAheadIncrease.setOnLongClickListener(v -> {
+            adjustViewerImagePreloadAhead(5);
+            return true;
+        });
+
+        baseBind.viewerImagePreloadConcurrencyDecrease.setOnClickListener(v ->
+                adjustViewerImagePreloadConcurrency(-1));
+        baseBind.viewerImagePreloadConcurrencyIncrease.setOnClickListener(v ->
+                adjustViewerImagePreloadConcurrency(1));
+        updateViewerImagePreloadControls();
+    }
+
+    private void adjustViewerImagePreloadAhead(int delta) {
+        int current = Shaft.sSettings.getViewerImagePreloadAhead();
+        int next = Math.max(
+                Settings.VIEWER_IMAGE_PRELOAD_AHEAD_MIN,
+                Math.min(Settings.VIEWER_IMAGE_PRELOAD_AHEAD_MAX, current + delta)
+        );
+        if (next == current) return;
+        Shaft.sSettings.setViewerImagePreloadAhead(next);
+        Local.setSettings(Shaft.sSettings);
+        updateViewerImagePreloadControls();
+    }
+
+    private void adjustViewerImagePreloadConcurrency(int delta) {
+        int current = Shaft.sSettings.getViewerImagePreloadConcurrency();
+        int next = Math.max(
+                Settings.VIEWER_IMAGE_PRELOAD_CONCURRENCY_MIN,
+                Math.min(Settings.VIEWER_IMAGE_PRELOAD_CONCURRENCY_MAX, current + delta)
+        );
+        if (next == current) return;
+        Shaft.sSettings.setViewerImagePreloadConcurrency(next);
+        Local.setSettings(Shaft.sSettings);
+        updateViewerImagePreloadControls();
+    }
+
+    private void updateViewerImagePreloadControls() {
+        int ahead = Shaft.sSettings.getViewerImagePreloadAhead();
+        int concurrency = Shaft.sSettings.getViewerImagePreloadConcurrency();
+        baseBind.viewerImagePreloadAheadDisplay.setText(String.valueOf(ahead));
+        baseBind.viewerImagePreloadConcurrencyDisplay.setText(String.valueOf(concurrency));
+
+        boolean enabled = ahead > 0;
+        baseBind.viewerImagePreloadConcurrencyRela.setAlpha(enabled ? 1.0f : 0.45f);
+        baseBind.viewerImagePreloadConcurrencyDecrease.setEnabled(enabled);
+        baseBind.viewerImagePreloadConcurrencyIncrease.setEnabled(enabled);
     }
 
     private void updateViewerViewportLinkLabel() {

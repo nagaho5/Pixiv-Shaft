@@ -3833,4 +3833,18 @@
     <string name="chat_image_retry">Tekrar dene</string>
     <string name="chat_image_upload_progress">Fotoğraflar yükleniyor, %1$d / %2$d</string>
     <string name="media_selection_too_large">Her fotoğraf en fazla 30 MB olabilir</string>
+
+
+    <!-- Ordinary Pixiv secondary image viewer -->
+    <string name="viewer_image_display_mode_title">Büyük görsel başlangıç görünümü</string>
+    <string name="viewer_image_display_fit">Görselin tamamını sığdır</string>
+    <string name="viewer_image_display_long_read">Uzun görsel okuma</string>
+    <string name="viewer_image_preload_ahead_title">Büyük görsel ön yükleme sayfası</string>
+    <string name="viewer_image_preload_ahead_desc">Geçerli sayfadan sonraki özgün görselleri önceden yükler; 0 kapatır, aralık 0–50. +/- düğmesine uzun basarak 5 sayfa değiştirebilirsiniz</string>
+    <string name="viewer_image_preload_ahead_decrease">Ön yüklenecek sayfa sayısını azalt</string>
+    <string name="viewer_image_preload_ahead_increase">Ön yüklenecek sayfa sayısını artır</string>
+    <string name="viewer_image_preload_concurrency_title">Büyük görsel ön yükleme eşzamanlılığı</string>
+    <string name="viewer_image_preload_concurrency_desc">Arka planda aynı anda önceden yüklenecek özgün görsel sayısı; geçerli sayfa sayılmaz, aralık 1–10</string>
+    <string name="viewer_image_preload_concurrency_decrease">Ön yükleme eşzamanlılığını azalt</string>
+    <string name="viewer_image_preload_concurrency_increase">Ön yükleme eşzamanlılığını artır</string>
 </resources>
