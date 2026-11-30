@@ -39,8 +39,12 @@ import ceui.lisa.view.DragDismissLayout
 import ceui.lisa.view.SeamlessCircularProgressIndicator
 import ceui.pixiv.api.model.Illust
 import ceui.pixiv.cache.ObjectPool
+import ceui.pixiv.imageloader.ImageLoadState
+import ceui.pixiv.imageloader.ImageLoaderV3
 import ceui.pixiv.imageloader.PageImageSourceResolver
+import ceui.pixiv.imageloader.ViewerImagePrefetcher
 import ceui.pixiv.imageloader.awaitFile
+import ceui.pixiv.imageloader.isTerminal
 import ceui.pixiv.ui.filter.openImageFilter
 import ceui.pixiv.snapshot.AutoSnapshotEngine
 import ceui.pixiv.ui.translate.MangaBatchTranslateCenter
@@ -97,6 +101,7 @@ import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -138,6 +143,11 @@ class ImageDetailActivity : BaseActivity<ActivityImageDetailBinding?>() {
 
     /** 上一次广播出去的大图页，用来去掉 onPageSelected 与 IDLE 对同一页的重复广播。 */
     private var lastPublishedPage = -1
+
+    /** 普通 Pixiv 二级大图专用主动预取；其它复用 ImageDetailActivity 的模式不创建。 */
+    private var viewerImagePrefetcher: ViewerImagePrefetcher? = null
+    private val viewerOriginalSettledPages = mutableSetOf<Int>()
+    private var viewerPagerIdle = true
 
     /**
      * 二级大图会话的浏览观测（每页驻留 + 是否缩放过 + 覆盖率）；只在「二级详情」且自动快照
@@ -276,7 +286,8 @@ class ImageDetailActivity : BaseActivity<ActivityImageDetailBinding?>() {
             baseBind!!.viewPager.adapter =
                 object : FragmentPagerAdapter(supportFragmentManager) {
                     override fun getItem(i: Int): Fragment {
-                        return FragmentImageDetail.newInstance(i)
+                        // 显式标记普通 Pixiv 二级大图：完整自适应设置不得扩散到快照/聊天室/本地漫画等模式。
+                        return FragmentImageDetail.newInstance(i, useViewerDisplaySettings = true)
                     }
 
                     override fun getCount(): Int {
@@ -284,6 +295,7 @@ class ImageDetailActivity : BaseActivity<ActivityImageDetailBinding?>() {
                     }
                 }
             baseBind!!.viewPager.currentItem = index
+            setupViewerImagePrefetcher(mIllust!!)
             setupFabBar()
             if (mIllust!!.isGif()) setupUgoiraFramesEntry(mIllust!!)
             checkDownload(index)
@@ -324,8 +336,19 @@ class ImageDetailActivity : BaseActivity<ActivityImageDetailBinding?>() {
                         }
 
                         override fun onPageScrollStateChanged(state: Int) {
-                            if (state != ViewPager.SCROLL_STATE_IDLE) return
-                            publishViewerPage(baseBind?.viewPager?.currentItem ?: index)
+                            if (state != ViewPager.SCROLL_STATE_IDLE) {
+                                viewerPagerIdle = false
+                                // 连续快翻时暂停派发新预取；已启动的共享原图任务继续完成，不强杀。
+                                viewerImagePrefetcher?.onPageScrolling()
+                                return
+                            }
+                            viewerPagerIdle = true
+                            val current = baseBind?.viewPager?.currentItem ?: index
+                            viewerImagePrefetcher?.updateCurrentPage(
+                                current,
+                                foregroundReady = viewerOriginalSettledPages.contains(current),
+                            )
+                            publishViewerPage(current)
                         }
                     }
                 )
@@ -1339,10 +1362,12 @@ class ImageDetailActivity : BaseActivity<ActivityImageDetailBinding?>() {
      */
     override fun onStart() {
         super.onStart()
+        viewerImagePrefetcher?.setActive(true)
         viewerTracker?.resume(SystemClock.elapsedRealtime())
     }
 
     override fun onStop() {
+        viewerImagePrefetcher?.setActive(false)
         viewerTracker?.suspend(SystemClock.elapsedRealtime())
         super.onStop()
     }
@@ -1388,9 +1413,51 @@ class ImageDetailActivity : BaseActivity<ActivityImageDetailBinding?>() {
         AutoSnapshotEngine.onViewerSessionEnd(illust.id, pages, illust.page_count)
     }
 
+    /**
+     * 普通二级大图页报告“原图网络阶段已经结束/本地原图已经就绪”。
+     *
+     * 预取器只在当前页 settled 且 ViewPager 停稳后派发新任务，避免后台原图和用户眼前尚未完成的
+     * 当前页一起抢带宽。相邻页即使提前完成也先记住，真正翻到它时可立即放行。
+     */
+    fun onViewerPageOriginalSettled(page: Int) {
+        viewerOriginalSettledPages.add(page)
+        if (viewerPagerIdle && baseBind?.viewPager?.currentItem == page) {
+            viewerImagePrefetcher?.markForegroundReady(page)
+        }
+    }
+
     /** [FragmentImageDetail] 观察到当前页离开初始缩放时回调；只观测，不做消费。 */
     fun onViewerPageZoomed(page: Int) {
         viewerTracker?.onPageZoomed(page)
+    }
+
+    private fun setupViewerImagePrefetcher(illust: Illust) {
+        val ahead = Shaft.sSettings.getViewerImagePreloadAhead()
+        if (illust.isGif() || illust.page_count <= 1 || ahead <= 0) return
+        val prefetcher =
+            ViewerImagePrefetcher(
+                scope = lifecycleScope,
+                pageCount = illust.page_count,
+                preloadAhead = ahead,
+                maxConcurrent = Shaft.sSettings.getViewerImagePreloadConcurrency(),
+                urlAt = { page ->
+                    IllustDownload.getUrl(illust, page, Params.IMAGE_RESOLUTION_ORIGINAL)
+                },
+                prefetch = { url ->
+                    // autoStart=false 先看共享任务当前状态：相邻 Fragment / 一级详情已经在下时直接让它继续，
+                    // 不把外部任务占进本预取器 worker；Idle 才由本 worker 启动并等到终态后释放槽位。
+                    val task = ImageLoaderV3.obtainOriginal(url, autoStart = false)
+                    if (task.state.value != ImageLoadState.Idle) return@ViewerImagePrefetcher
+                    task.start()
+                    task.state.first { it.isTerminal }
+                },
+            )
+        viewerImagePrefetcher = prefetcher
+        val current = baseBind?.viewPager?.currentItem ?: index
+        prefetcher.updateCurrentPage(
+            current,
+            foregroundReady = viewerOriginalSettledPages.contains(current),
+        )
     }
 
     private fun performAiRembg(illust: Illust, pageIndex: Int, model: RembgModel) {

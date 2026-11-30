@@ -1981,6 +1981,67 @@ public class Settings {
         this.autoRefreshHomeFeed = autoRefreshHomeFeed;
     }
 
+    // 普通 Pixiv 二级大图的初始显示模式。只作用于「二级详情」；其它复用大图页保持原行为。
+    public static final int VIEWER_IMAGE_DISPLAY_FIT = 0;
+    public static final int VIEWER_IMAGE_DISPLAY_LONG_READ = 1;
+    public static final int VIEWER_IMAGE_PRELOAD_AHEAD_DEFAULT = 10;
+    public static final int VIEWER_IMAGE_PRELOAD_AHEAD_MIN = 0;
+    public static final int VIEWER_IMAGE_PRELOAD_AHEAD_MAX = 50;
+    public static final int VIEWER_IMAGE_PRELOAD_CONCURRENCY_DEFAULT = 5;
+    public static final int VIEWER_IMAGE_PRELOAD_CONCURRENCY_MIN = 1;
+    public static final int VIEWER_IMAGE_PRELOAD_CONCURRENCY_MAX = 10;
+
+    private int viewerImageDisplayMode = VIEWER_IMAGE_DISPLAY_FIT;
+    private int viewerImagePreloadAhead = VIEWER_IMAGE_PRELOAD_AHEAD_DEFAULT;
+    private int viewerImagePreloadConcurrency = VIEWER_IMAGE_PRELOAD_CONCURRENCY_DEFAULT;
+
+    public int getViewerImageDisplayMode() {
+        if (viewerImageDisplayMode < VIEWER_IMAGE_DISPLAY_FIT
+                || viewerImageDisplayMode > VIEWER_IMAGE_DISPLAY_LONG_READ) {
+            return VIEWER_IMAGE_DISPLAY_FIT;
+        }
+        return viewerImageDisplayMode;
+    }
+
+    public void setViewerImageDisplayMode(int viewerImageDisplayMode) {
+        if (viewerImageDisplayMode < VIEWER_IMAGE_DISPLAY_FIT
+                || viewerImageDisplayMode > VIEWER_IMAGE_DISPLAY_LONG_READ) {
+            this.viewerImageDisplayMode = VIEWER_IMAGE_DISPLAY_FIT;
+        } else {
+            this.viewerImageDisplayMode = viewerImageDisplayMode;
+        }
+    }
+
+    public int getViewerImagePreloadAhead() {
+        if (viewerImagePreloadAhead < VIEWER_IMAGE_PRELOAD_AHEAD_MIN
+                || viewerImagePreloadAhead > VIEWER_IMAGE_PRELOAD_AHEAD_MAX) {
+            return VIEWER_IMAGE_PRELOAD_AHEAD_DEFAULT;
+        }
+        return viewerImagePreloadAhead;
+    }
+
+    public void setViewerImagePreloadAhead(int viewerImagePreloadAhead) {
+        this.viewerImagePreloadAhead = Math.max(
+                VIEWER_IMAGE_PRELOAD_AHEAD_MIN,
+                Math.min(VIEWER_IMAGE_PRELOAD_AHEAD_MAX, viewerImagePreloadAhead)
+        );
+    }
+
+    public int getViewerImagePreloadConcurrency() {
+        if (viewerImagePreloadConcurrency < VIEWER_IMAGE_PRELOAD_CONCURRENCY_MIN
+                || viewerImagePreloadConcurrency > VIEWER_IMAGE_PRELOAD_CONCURRENCY_MAX) {
+            return VIEWER_IMAGE_PRELOAD_CONCURRENCY_DEFAULT;
+        }
+        return viewerImagePreloadConcurrency;
+    }
+
+    public void setViewerImagePreloadConcurrency(int viewerImagePreloadConcurrency) {
+        this.viewerImagePreloadConcurrency = Math.max(
+                VIEWER_IMAGE_PRELOAD_CONCURRENCY_MIN,
+                Math.min(VIEWER_IMAGE_PRELOAD_CONCURRENCY_MAX, viewerImagePreloadConcurrency)
+        );
+    }
+
     // 插画大图双击缩放行为：
     // 0=默认（ZoomImage 自带双击缩放），1=三级智能缩放，2=增量缩放。
     public static final int DOUBLE_TAP_ZOOM_MODE_DEFAULT = 0;

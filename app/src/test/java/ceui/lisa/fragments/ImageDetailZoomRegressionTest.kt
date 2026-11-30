@@ -120,6 +120,36 @@ class ImageDetailZoomRegressionTest {
     }
 
     @Test
+    fun `standard viewer complete fit disables long read mode for tall images`() {
+        Shaft.sSettings.setViewerImageDisplayMode(Settings.VIEWER_IMAGE_DISPLAY_FIT)
+        attach(
+            Settings.DOUBLE_TAP_ZOOM_MODE_DEFAULT,
+            imageWidth = 400,
+            imageHeight = 4000,
+            useViewerDisplaySettings = true,
+        )
+        assertNull(image.zoomable.readModeState.value)
+        assertEquals(
+            image.zoomable.minScaleState.value,
+            image.zoomable.transformState.value.scaleX,
+            0.01f,
+        )
+    }
+
+    @Test
+    fun `standard viewer can keep legacy long image reading mode`() {
+        Shaft.sSettings.setViewerImageDisplayMode(Settings.VIEWER_IMAGE_DISPLAY_LONG_READ)
+        attach(
+            Settings.DOUBLE_TAP_ZOOM_MODE_DEFAULT,
+            imageWidth = 400,
+            imageHeight = 4000,
+            useViewerDisplaySettings = true,
+        )
+        assertNotNull(image.zoomable.readModeState.value)
+        assertTrue(image.zoomable.transformState.value.scaleX > image.zoomable.minScaleState.value)
+    }
+
+    @Test
     fun `pinch remains available in every still image double tap mode`() {
         for (mode in listOf(Settings.DOUBLE_TAP_ZOOM_MODE_DEFAULT,
             Settings.DOUBLE_TAP_ZOOM_MODE_THREE_LEVEL, Settings.DOUBLE_TAP_ZOOM_MODE_INCREMENTAL)) {
@@ -176,11 +206,21 @@ class ImageDetailZoomRegressionTest {
         idle()
     }
 
-    private fun attach(mode: Int, imageWidth: Int = 800, imageHeight: Int = 400) {
+    private fun attach(
+        mode: Int,
+        imageWidth: Int = 800,
+        imageHeight: Int = 400,
+        useViewerDisplaySettings: Boolean = false,
+    ) {
         Shaft.sSettings.doubleTapZoomMode = mode
         val container = FrameLayout(host.get()).apply { id = View.generateViewId() }
         host.get().setContentView(container)
-        fragment = FragmentImageDetail.newInstance("content://zoom-test/still")
+        fragment =
+            if (useViewerDisplaySettings) {
+                FragmentImageDetail.newInstance(0, useViewerDisplaySettings = true)
+            } else {
+                FragmentImageDetail.newInstance("content://zoom-test/still")
+            }
         host.get().supportFragmentManager.beginTransaction().add(container.id, fragment).commitNow()
         image = fragment.requireView().findViewById(R.id.image)
         image.disposeLoad()
