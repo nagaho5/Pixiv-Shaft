@@ -17,6 +17,8 @@ import timber.log.Timber
  *
  * 当前可见页不走这里：宿主仍使用 FragmentImageDetail 的原加载链。宿主在当前页原图 settled、
  * 且 ViewPager 停稳后才把 [foregroundReady] 打开，避免当前页尚未完成时继续派发新的后台请求。
+ *
+ * 调度语义由 JVM 单测覆盖；本类本身不持有任何 Android View。
  */
 internal class ViewerImagePrefetcher(
     private val scope: CoroutineScope,
